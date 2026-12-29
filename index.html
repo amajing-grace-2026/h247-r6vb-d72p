@@ -42,7 +42,9 @@ p{margin:0 0 10px}.redup{color:var(--redup)}.kecil{font-size:14px}
 select{min-height:44px;border:1px solid var(--garis);border-radius:10px;background:var(--kartu);padding:6px 10px}
 table{border-collapse:collapse;width:100%;font-size:15px}td,th{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--garis);vertical-align:top}
 .gulir{overflow-x:auto}
-details summary{cursor:pointer;font-weight:700;padding:6px 0}
+.langkah{margin:0;padding-left:22px}.langkah li{margin-bottom:8px}
+.faq details{border-bottom:1px solid var(--garis)}.faq summary{cursor:pointer;font-weight:600;padding:13px 0;min-height:44px}
+.faq details p{color:var(--redup);margin:0 0 14px;max-width:68ch}.faq h3{margin:22px 0 2px}
 /* bilah */
 .bilah{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--garis);padding:calc(8px + env(safe-area-inset-top)) 0 8px}
 .bilah .wadah{display:flex;align-items:center;gap:8px}
@@ -142,9 +144,10 @@ function beranda(){
   const hit=s=>S.filter(x=>x[0]===s).length;
   $('utama').innerHTML=`<h1>Bank Soal SKD CPNS</h1>
   <p class="redup">${rib(S.length)} soal latihan menurut kisi-kisi SKD 2026: ${rib(hit(0))} TWK, ${rib(hit(1))} TIU, dan ${rib(hit(2))} TKP. Soal dan pilihannya diacak setiap kali mulai.</p>
+  <p class="kecil"><a href="#cara">Cara pakai</a> · <a href="#komposisi">Komposisi soal acak</a> · <a href="#faq">Pertanyaan umum</a></p>
   ${lama?`<div class="tanya"><b>${lama.buka?'Hasil terakhir masih tersimpan':'Latihan Anda belum selesai'}</b><p class="kecil">${judul(lama.atur)}, ${rib(Object.keys(lama.jwb).length)} dari ${rib(lama.soal.length)} soal terjawab.</p><button class="btn utama" id="lanjut">${lama.buka?'Lihat hasil':'Lanjutkan'}</button></div>`:''}
   <div class="mode">
-   <section class="kartu"><h3>Simulasi SKD</h3><p>110 soal acak: 30 TWK, 35 TIU, dan 45 TKP. Nilai dibandingkan dengan nilai ambang batas 65, 80, dan 166.</p>
+   <section class="kartu"><h3>Simulasi SKD</h3><p>110 soal acak dengan komposisi tetap: 30 TWK, 35 TIU, dan 45 TKP. Nilai dibandingkan dengan ambang batas 65, 80, dan 166.</p>
     <div class="baris"><button class="btn utama" id="mSim">Mulai simulasi</button><label class="cip" style="margin:0"><input type="checkbox" id="pakaiWaktu" checked>Pakai waktu ${MENIT} menit</label></div></section>
    <section class="kartu"><h3>Latihan per materi</h3><p>Pilih satu atau beberapa materi, lalu tentukan jumlah soalnya.</p>
     ${[0,1,2].map(s=>`<fieldset class="kelompok"><legend>${SUB[s]} <button type="button" data-sub="${s}">pilih semua</button></legend>${topikDari(s).map(t=>`<label class="cip"><input type="checkbox" name="t" value="${t}">${T[t][1]} <small>${idDari([t]).length}</small></label>`).join('')}</fieldset>`).join('')}
@@ -152,9 +155,22 @@ function beranda(){
     <p class="kecil" id="pesan" role="alert" style="color:var(--salah);margin:10px 0 0" hidden>Pilih minimal satu materi dulu.</p></section>
    <section class="kartu"><h3>Semua soal</h3><p>Kerjakan ${rib(S.length)} soal dalam satu daftar. Jawaban tersimpan di perangkat ini, jadi bisa dicicil.</p><button class="btn utama" id="mSemua">Buka semua soal</button></section>
   </div>
+  <h2 id="cara">Cara pakai</h2>
+  <ol class="langkah">
+   <li><b>Pilih jenis latihan.</b> Simulasi SKD untuk mencoba suasana tes, latihan per materi untuk mendalami satu bagian, atau semua soal untuk dicicil.</li>
+   <li><b>Jawab dengan mengetuk pilihannya.</b> Jawaban masih bisa diganti selama kunci belum dibuka. Tombol Nomor dipakai untuk melompat ke soal lain dan melihat soal yang belum dijawab.</li>
+   <li><b>Buka hasilnya.</b> Di bagian paling bawah, klik "Buka jawaban dan penjelasan". Nilai muncul di bagian atas, dan setiap pilihan diberi alasan mengapa benar atau salah.</li>
+   <li><b>Pelajari yang salah.</b> Pakai tombol saring di bawah nilai untuk menampilkan hanya soal yang salah atau tidak dijawab.</li>
+   <li><b>Ulangi dengan soal lain.</b> Klik "🔀 Acak soal" untuk mendapat susunan baru.</li>
+  </ol>
+  <h2 id="komposisi">Komposisi soal acak</h2>
+  <p>Di Simulasi SKD, yang diacak adalah soal mana yang keluar, urutannya di dalam subtes, dan letak pilihannya. Jumlah per subtes selalu sama, berapa kali pun diacak.</p>
+  <div class="gulir"><table><tr><th>Subtes</th><th>Jumlah soal</th><th>Pembagian per materi</th></tr>${[0,1,2].map(s=>{const m=topikDari(s).length,d=Math.floor(JATAH[s]/m),x=JATAH[s]%m;return `<tr><td>${SUB[s]}</td><td>${JATAH[s]}</td><td>${m} materi, masing-masing ${x?`${d} atau ${d+1}`:d} soal</td></tr>`}).join('')}<tr><th>Total</th><th>${JATAH[0]+JATAH[1]+JATAH[2]}</th><th>${MENIT} menit</th></tr></table></div>
+  <p class="kecil redup" style="margin-top:10px">Pembagian per materi dibuat rata oleh halaman ini, karena kami tidak menemukan ketentuan resmi tentang jumlah soal tiap materi. Letak pilihan pada sebagian kecil soal sengaja tidak diacak, misalnya urutan sila.</p>
+  <p class="kecil redup">Latihan per materi mengambil soal acak hanya dari materi yang dipilih, jadi tidak memakai komposisi ini. Mode Semua soal menampilkan ${rib(S.length)} soal dengan urutan acak.</p>
   <h2>Aturan penilaian</h2><div class="gulir"><table><tr><th>Subtes</th><th>Nilai per soal</th><th>Maksimal</th><th>Ambang batas</th></tr>
   <tr><td>${NAMA[0]}</td><td>Benar 5, salah atau kosong 0</td><td>150</td><td>65</td></tr><tr><td>${NAMA[1]}</td><td>Benar 5, salah atau kosong 0</td><td>175</td><td>80</td></tr><tr><td>${NAMA[2]}</td><td>1 sampai 5, kosong 0</td><td>225</td><td>166</td></tr></table></div>
-  <p class="kecil redup" style="margin-top:10px">Ambang batas di atas berlaku untuk formasi umum. Peserta harus mencapai ketiganya; satu saja di bawah batas berarti gugur.</p>`;
+  <p class="kecil redup" style="margin-top:10px">Ambang batas di atas berlaku untuk formasi umum. Peserta harus mencapai ketiganya; satu saja di bawah batas berarti gugur.</p>${faq()}`;
   if(lama)$('lanjut').onclick=()=>{sesi=lama;saring='semua';tampilUjian();scrollTo(0,0)};
   $('mSim').onclick=()=>mulai({mode:'simulasi',waktu:$('pakaiWaktu').checked});
   $('mSemua').onclick=()=>mulai({mode:'semua',topik:T.map((t,i)=>i),n:0});
@@ -162,6 +178,25 @@ function beranda(){
   document.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{const k=[...b.closest('fieldset').querySelectorAll('input')],isi=!k.every(x=>x.checked);k.forEach(x=>x.checked=isi);b.textContent=isi?'kosongkan':'pilih semua'});
 }
 function judul(a){return a.mode==='simulasi'?'Simulasi SKD':a.mode==='semua'?'Semua soal':a.topik.length===1?T[a.topik[0]][1]:'Latihan '+[...new Set(a.topik.map(t=>SUB[T[t][0]]))].join(', ')}
+const FAQ=[['Tentang nilai',[
+ ['Nilai saya muncul di mana?','Di bagian paling atas, setelah tombol "Buka jawaban dan penjelasan" diklik. Nilai ditampilkan per subtes, lengkap dengan jumlah benar, salah, dan kosong.'],
+ ['Apakah nilai saya sudah lulus?','Di Simulasi SKD, tiap subtes diberi tanda memenuhi atau di bawah batas. Untuk formasi umum, ketiganya harus tercapai: TWK 65, TIU 80, dan TKP 166. Latihan per materi tidak memakai ambang batas karena jumlah soalnya berbeda.'],
+ ['Total nilai saya tinggi. Mengapa tetap belum memenuhi?','Pada formasi umum, ambang batas dihitung per subtes, bukan dari total. Total 311 atau lebih tetap gugur bila salah satu subtes di bawah batasnya.'],
+ ['Berapa soal yang harus benar?','TWK minimal 13 dari 30 soal (65) dan TIU minimal 16 dari 35 soal (80). TKP perlu 166 dari 225, atau rata-rata sekitar 3,7 per soal.'],
+ ['Mengapa nilai TKP saya rendah, padahal tidak ada jawaban yang salah?','Setiap pilihan TKP bernilai 1 sampai 5. Pilihan yang terasa baik bisa saja hanya bernilai 3, karena ada pilihan lain yang lebih tuntas. Baca nilai dan alasan tiap pilihan untuk melihat bedanya.'],
+ ['Apakah jawaban salah mengurangi nilai?','Tidak. Jawaban salah dan soal kosong sama-sama bernilai 0 di TWK dan TIU. Di TKP, soal kosong bernilai 0, sedangkan pilihan apa pun bernilai minimal 1. Jadi, lebih baik semua soal diisi.']]],
+['Tentang tahap berikutnya',[
+ ['Kalau semua ambang batas tercapai, apakah pasti lanjut ke SKB?','Belum tentu. Peserta yang memenuhi ambang batas masih diperingkat. Yang lanjut ke SKB paling banyak tiga kali jumlah kebutuhan jabatan. Contohnya, untuk 2 kebutuhan, paling banyak 6 orang yang lanjut.'],
+ ['Bagaimana kalau nilai totalnya sama dengan peserta lain?','Yang dilihat lebih dulu adalah nilai TKP tertinggi, lalu TIU, lalu TWK. Bila ketiganya sama persis di batas akhir peringkat, semua peserta itu ikut SKB.'],
+ ['Apakah ambang batas formasi khusus sama?','Berbeda. Lulusan cum laude dan diaspora: total minimal 311 dengan TIU minimal 85. Penyandang disabilitas serta putra-putri Papua: total minimal 286 dengan TIU minimal 60. Tanda di halaman ini hanya memakai batas formasi umum.']]],
+['Tentang soal latihan ini',[
+ ['Apakah soal ini akan keluar di tes yang sebenarnya?','Tidak ada jaminan. Semua soal adalah variasi buatan sendiri menurut kisi-kisi, bukan bocoran atau soal resmi BKN. Gunakan untuk mengenal bentuk soal dan melatih kecepatan.'],
+ ['Mengapa soal yang sama bisa muncul lagi?','Setiap simulasi mengambil 110 soal dari awal, jadi sebagian soal lama bisa terpilih kembali. Untuk mengerjakan setiap soal tepat satu kali, pakai mode Semua soal.'],
+ ['Materi mana yang perlu saya pelajari dulu?','Dahulukan subtes yang masih di bawah batas. Saring soal yang salah, lihat nama materi di atas tiap soal, lalu ulangi materi itu lewat Latihan per materi.'],
+ ['Apakah nilai saya tersimpan?','Hanya hasil terakhir, dan hanya di perangkat serta browser ini. Memulai latihan baru atau mengacak soal akan menggantinya. Ambil tangkapan layar bila ingin membandingkan nilai.'],
+ ['Saya merasa ada kunci yang keliru. Apa yang harus dilakukan?','Laporkan lewat <a href="https://forms.gle/fZAtNMCwKqhQhgpKA" target="_blank" rel="noopener">Kirim masukan</a> dengan menyertakan kalimat soalnya. Nomor soal berubah setiap kali diacak, jadi nomor saja tidak cukup.']]]];
+function faq(){return `<section class="faq" id="faq"><h2>Pertanyaan yang sering muncul setelah tes</h2>${FAQ.map(([j,a])=>`<h3>${j}</h3>${a.map(([q,w])=>`<details><summary>${q}</summary><p>${w}</p></details>`).join('')}`).join('')}
+  <p class="kecil redup" style="margin-top:14px">Aturan seleksi di atas dirangkum pada 29 Desember 2026 dari pemberitaan tentang KepmenPANRB 674/2026 dan PermenPANRB 18/2026. Ketentuan yang berlaku tetap mengikuti pengumuman resmi BKN dan instansi yang dilamar.</p></section>`}
 /* ---------- ujian ---------- */
 const nilai=i=>i in sesi.jwb?S[i][4][sesi.jwb[i]][2]:0;
 const status=i=>!(i in sesi.jwb)?'o':nilai(i)===5?'b':'s';
@@ -185,8 +220,8 @@ function tampilUjian(){
   $('bilah').hidden=false;$('judul').textContent=judul(sesi.atur);
   const tampil=sesi.soal.map((q,n)=>n).filter(n=>!sesi.buka||saring==='semua'||status(sesi.soal[n][0])===saring);
   $('utama').innerHTML=`<div id="tempatTanya"></div>${sesi.buka?hasil():''}<div id="daftar">${tampil.map(kartuSoal).join('')||'<p class="redup" style="padding:24px 0">Tidak ada soal di kelompok ini.</p>'}</div>
-  <section class="kartu akhir" id="akhir">${sesi.buka?`<h3>Latihan selesai</h3><p class="redup">Acak soal untuk memulai putaran baru.</p><div class="baris" style="justify-content:center"><button class="btn utama besar" data-acak>🔀 Acak soal</button><button class="btn besar" data-atas>Lihat nilai</button></div>`
-   :`<h3 id="ketAkhir"></h3><p class="redup">Setelah dibuka, jawaban tidak dapat diubah lagi.</p><button class="btn utama besar" id="bBuka">Buka jawaban dan penjelasan</button>`}</section>`;
+  <section class="kartu akhir" id="akhir">${sesi.buka?`<h3>Latihan selesai</h3><p class="redup">Acak soal untuk memulai putaran baru.</p><div class="baris" style="justify-content:center"><button class="btn utama besar" data-acak>🔀 Acak soal</button><button class="btn besar" data-atas>Lihat nilai</button></div><p class="kecil" style="margin:14px 0 0"><a href="#faq">Arti nilai dan pertanyaan lain</a></p>`
+   :`<h3 id="ketAkhir"></h3><p class="redup">Setelah dibuka, jawaban tidak dapat diubah lagi.</p><button class="btn utama besar" id="bBuka">Buka jawaban dan penjelasan</button>`}</section>${sesi.buka?faq():''}`;
   clearInterval(detak);$('waktu').hidden=!sesi.batas||sesi.buka;
   if(sesi.batas&&!sesi.buka){jam();if(!sesi.habis)detak=setInterval(jam,1000)}
   maju()}
@@ -201,7 +236,7 @@ function mintaAcak(){
   if(sesi.buka||!n)return mulai(sesi.atur);
   if(sesi.atur.mode==='semua'){ // soalnya sama, jadi jawaban tetap dipakai
     sesi.soal=susun(sesi.atur);simpan();tampilUjian();scrollTo(0,0);return}
-  $('tempatTanya').innerHTML=`<div class="tanya" role="alert"><b>Ambil soal acak yang baru?</b><p class="kecil">${rib(n)} jawaban yang sudah diisi akan dihapus.</p><div class="baris"><button class="btn utama" id="yaAcak">Ya, acak soal</button><button class="btn" id="batalAcak">Batal</button></div></div>`;
+  $('tempatTanya').innerHTML=`<div class="tanya" role="alert"><b>Ambil soal acak yang baru?</b><p class="kecil">${rib(n)} jawaban yang sudah diisi akan dihapus.${sesi.atur.mode==='simulasi'?' Komposisinya tetap 30 TWK, 35 TIU, dan 45 TKP.':''}</p><div class="baris"><button class="btn utama" id="yaAcak">Ya, acak soal</button><button class="btn" id="batalAcak">Batal</button></div></div>`;
   scrollTo(0,0);$('yaAcak').onclick=()=>mulai(sesi.atur);$('batalAcak').onclick=()=>$('tempatTanya').innerHTML='';$('yaAcak').focus()}
 function lompat(n){const e=$('s'+n);if(!e)return;let k=0;const f=()=>{e.scrollIntoView();if(++k<6)requestAnimationFrame(f)};f()}
 $('utama').addEventListener('change',e=>{const m=e.target.name&&/^r(\d+)$/.exec(e.target.name);if(!m||sesi.buka||sesi.habis)return;sesi.jwb[sesi.soal[+m[1]][0]]=+e.target.value;simpan();maju()});
